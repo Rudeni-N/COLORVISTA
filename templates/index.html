@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f1f5f9">
+  <title>COLORVISTA — Ekstraksi Warna & Palette</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg', v=2) }}">
+  <link rel="icon" type="image/png" sizes="64x64" href="{{ url_for('static', filename='favicon.png', v=2) }}">
+  <link rel="shortcut icon" href="{{ url_for('static', filename='favicon.ico', v=2) }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='favicon.png', v=2) }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand-home" href="/" aria-label="COLORVISTA - Kembali ke halaman awal">
+      <div class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="brand-copy">
+        <div class="brand-name">COLORVISTA</div>
+        <div class="brand-subtitle">Ekstraksi warna dominan &amp; palette otomatis dari citra digital</div>
+      </div>
+    </a>
+  </header>
+
+  <main class="page-shell">
+    <section id="uploadPanel" class="upload-panel">
+      <div id="dropzone" class="dropzone">
+        <div class="sample-swatches" aria-hidden="true">
+          <span style="background:#3B2D6B"></span><span style="background:#9B5A9C"></span>
+          <span style="background:#F08A3C"></span><span style="background:#FFC15E"></span>
+          <span style="background:#2F8F83"></span>
+        </div>
+        <h1>Temukan warna dominan dari gambar Anda</h1>
+        <p class="upload-lead">Seret dan lepas gambar ke sini, atau pilih file dari perangkat.</p>
+        <div class="upload-actions">
+          <button id="chooseBtn" class="btn btn-primary">Pilih File</button>
+          <button id="sampleBtn" class="btn btn-outline">Coba gambar contoh</button>
+          <input id="fileInput" type="file" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" hidden>
+        </div>
+        <p class="file-hint">JPG, JPEG, PNG, WEBP · Maks. 5 MB · Min. 50×50 px</p>
+        <p id="uploadError" class="error-message" role="alert"></p>
+        <div id="loading" class="loading-state" hidden><span class="spinner"></span> Sedang menganalisis warna gambar...</div>
+      </div>
+    </section>
+
+    <section id="results" class="results" hidden>
+      <div class="top-grid">
+        <article class="card preview-card">
+          <div class="card-heading">
+            <h2>Pratinjau Gambar</h2>
+            <button id="anotherBtn" class="btn btn-small btn-outline">Unggah Gambar Lain</button>
+          </div>
+          <div class="preview-frame"><img id="previewImage" alt="Pratinjau gambar yang dianalisis"></div>
+          <p id="imageMeta" class="muted tiny"></p>
+        </article>
+
+        <article class="card dominant-card">
+          <h2>Warna Dominan</h2>
+          <div id="dominantSwatch" class="dominant-swatch"></div>
+          <div class="value-row"><strong>HEX: <span id="dominantHex">—</span></strong><button class="btn btn-small btn-outline copy-btn" data-copy="dominantHex">Salin</button></div>
+          <div class="value-row"><strong>RGB: <span id="dominantRgb">—</span></strong><button class="btn btn-small btn-outline copy-btn" data-copy="dominantRgb">Salin</button></div>
+          <p class="percentage">Persentase: <strong id="dominantPercent">—</strong></p>
+        </article>
+
+        <article class="card palette-card">
+          <div class="card-heading">
+            <h2>Color Palette</h2>
+            <button id="copyAllBtn" class="btn btn-small btn-outline">Salin semua</button>
+          </div>
+          <div class="tabs palette-tabs" role="tablist" aria-label="Jenis palette">
+            <button class="tab active" data-palette="dominan" role="tab" aria-selected="true">Dominan</button>
+            <button class="tab" data-palette="komplementer" role="tab" aria-selected="false">Komplementer</button>
+            <button class="tab" data-palette="analogus" role="tab" aria-selected="false">Analogus</button>
+            <button class="tab" data-palette="triadik" role="tab" aria-selected="false">Triadik</button>
+          </div>
+          <div id="paletteSwatches" class="palette-swatches"></div>
+          <button id="downloadBtn" class="btn btn-primary download-btn">Unduh Palette (PNG)</button>
+          <div class="export-divider"><span>Unduh Hasil Analisis</span></div>
+          <div class="export-actions">
+            <button id="downloadPdfBtn" class="btn btn-export btn-pdf"><span class="export-icon">PDF</span><span><strong>Unduh Laporan PDF</strong><small>Grafik dan seluruh hasil analisis</small></span></button>
+          </div>
+        </article>
+      </div>
+
+      <article class="card visualization-card">
+        <h2>Visualisasi Karakteristik Warna</h2>
+        <div class="tabs chart-tabs" role="tablist" aria-label="Jenis visualisasi">
+          <button class="tab active" data-chart="histogram" role="tab" aria-selected="true">Histogram</button>
+          <button class="tab" data-chart="scatter" role="tab" aria-selected="false">Scatter Plot</button>
+        </div>
+        <div class="chart-layout">
+          <div class="chart-main">
+            <div id="histogramLegend" class="legend"><span><i class="red"></i>R</span><span><i class="green"></i>G</span><span><i class="blue"></i>B</span></div>
+            <canvas id="chartCanvas" aria-label="Visualisasi distribusi warna"></canvas>
+            <p id="scatterNote" class="muted tiny" hidden>Setiap titik mewakili sampel piksel. Tanda silang menunjukkan centroid K-Means.</p>
+          </div>
+          <aside class="chart-help">
+            <h3 id="helpTitle">Petunjuk</h3>
+            <p id="helpText">Histogram menunjukkan sebaran intensitas (0–255) kanal Red, Green, dan Blue pada seluruh piksel gambar.</p>
+            <p id="helpExtra">Puncak tinggi di sisi kanan berarti kanal tersebut banyak bernilai terang; puncak di kiri berarti dominan gelap.</p>
+          </aside>
+        </div>
+      </article>
+      <p class="privacy-note">Gambar diproses untuk analisis dan tidak disimpan secara permanen.</p>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
