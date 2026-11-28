@@ -181,6 +181,9 @@ def export_pdf():
     styles.add(ParagraphStyle(name="CVSection", parent=styles["Heading2"], fontSize=15,
                               leading=19, textColor=colors.HexColor("#30258F"),
                               spaceBefore=5*mm, spaceAfter=3*mm))
+    styles.add(ParagraphStyle(name="CVImageHeading", parent=styles["Heading2"], fontSize=15,
+                              leading=19, textColor=colors.HexColor("#30258F"),
+                              alignment=TA_CENTER, spaceBefore=5*mm, spaceAfter=3*mm))
     styles.add(ParagraphStyle(name="CVSubsection", parent=styles["Heading3"], fontSize=10,
                               leading=13, textColor=colors.HexColor("#30258F"),
                               spaceBefore=2*mm, spaceAfter=1.5*mm))
@@ -206,14 +209,14 @@ def export_pdf():
             uploaded_image.save(image_buffer, format="JPEG", quality=90)
             image_buffer.seek(0)
 
-            story.append(Paragraph("Gambar yang Dianalisis", styles["CVSection"]))
+            story.append(Paragraph("Gambar yang Dianalisis", styles["CVImageHeading"]))
             pdf_uploaded_image = PDFImage(image_buffer)
             max_image_width, max_image_height = 172*mm, 88*mm
             image_scale = min(max_image_width / pdf_uploaded_image.imageWidth,
                               max_image_height / pdf_uploaded_image.imageHeight)
             pdf_uploaded_image.drawWidth = pdf_uploaded_image.imageWidth * image_scale
             pdf_uploaded_image.drawHeight = pdf_uploaded_image.imageHeight * image_scale
-            pdf_uploaded_image.hAlign = "LEFT"
+            pdf_uploaded_image.hAlign = "CENTER"
             story.append(pdf_uploaded_image)
             story.append(Spacer(1, 4*mm))
         except (ValueError, OSError, base64.binascii.Error):
